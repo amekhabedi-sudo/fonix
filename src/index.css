@@ -1,0 +1,166 @@
+@import "tailwindcss";
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&family=Silkscreen:wght@400;700&display=swap');
+
+@theme {
+  --color-brand-black: #0A0A0A;
+  --color-brand-purple: #140A1F;
+  --color-deep-purple: #1a0b2e;
+  --color-neon-pink: #FF2E93;
+  --color-electric-blue: #3DF5FF;
+  --color-acid-green: #B6FF00;
+  --color-chrome: #E5E5E5;
+
+  --font-display: "Orbitron", sans-serif;
+  --font-sans: "Inter", sans-serif;
+  --font-tech: "Space Grotesk", sans-serif;
+  --font-mono: "Space Mono", monospace;
+  --font-pixel: "Silkscreen", cursive;
+
+  --animate-glitch: glitch 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94) both infinite;
+  --animate-flicker: flicker 2s linear infinite;
+  --animate-scanline: scanline 8s linear infinite;
+  --animate-sold-out: soldOutFlicker 1.5s step-end infinite;
+}
+
+@keyframes glitch {
+  0% { transform: translate(0); }
+  20% { transform: translate(-2px, 2px); }
+  40% { transform: translate(-2px, -2px); }
+  60% { transform: translate(2px, 2px); }
+  80% { transform: translate(2px, -2px); }
+  100% { transform: translate(0); }
+}
+
+@keyframes flicker {
+  0%, 19.999%, 22%, 62.999%, 64%, 64.999%, 70%, 100% { opacity: 1; }
+  20%, 21.999%, 63%, 63.999%, 65%, 69.999% { opacity: 0.4; }
+}
+
+@keyframes scanline {
+  0% { transform: translateY(-100%); }
+  100% { transform: translateY(100%); }
+}
+
+@keyframes soldOutFlicker {
+  0%, 100% { opacity: 1; color: #FF2E93; }
+  50% { opacity: 0.3; color: #ffffff; }
+}
+
+.glitch-text {
+  position: relative;
+  text-shadow: 0.05em 0 0 rgba(255, 46, 147, 0.75),
+               -0.025em -0.05em 0 rgba(61, 245, 255, 0.75),
+               0.025em 0.05em 0 rgba(182, 255, 0, 0.75);
+}
+
+.chrome-gradient {
+  background: linear-gradient(
+    135deg,
+    #ffffff 0%,
+    #e5e5e5 25%,
+    #a3a3a3 50%,
+    #e5e5e5 75%,
+    #ffffff 100%
+  );
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.glass-card {
+  background: rgba(255, 255, 255, 0.03);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.scanlines {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(
+    to bottom,
+    rgba(18, 16, 16, 0) 50%,
+    rgba(0, 0, 0, 0.25) 50%
+  );
+  background-size: 100% 4px;
+  z-index: 50;
+  pointer-events: none;
+}
+
+.vhs-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: url('https://www.transparenttextures.com/patterns/stardust.png');
+  opacity: 0.05;
+  z-index: 49;
+  pointer-events: none;
+}
+
+.acid-glow {
+  color: var(--color-acid-green);
+  text-shadow: 0 0 10px rgba(182, 255, 0, 0.6), 0 0 20px rgba(182, 255, 0, 0.3);
+}
+
+.chrome-pill {
+  background: linear-gradient(180deg, #ffffff 0%, #a3a3a3 100%);
+  color: #000;
+  border-radius: 9999px;
+  box-shadow: 0 4px 15px rgba(255, 255, 255, 0.2);
+}
+
+.chrome-pill:active {
+  animation: glitch 0.1s infinite;
+  background: var(--color-neon-pink);
+  color: #fff;
+}
+
+.pixel-neon-green {
+  color: #00FF41;
+  text-shadow: 0 0 5px #00FF41, 0 0 10px #00FF41;
+  font-family: var(--font-pixel);
+}
+
+.decrypted-terminal {
+  background: rgba(20, 10, 31, 0.8);
+  border: 1px solid rgba(0, 255, 65, 0.2);
+  box-shadow: inset 0 0 20px rgba(0, 255, 65, 0.05);
+}
+
+body {
+  background-color: var(--color-brand-black);
+  color: white;
+  overflow-x: hidden;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--color-brand-black);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-neon-pink);
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-electric-blue);
+}
+
+.vertical-rl {
+  writing-mode: vertical-rl;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
