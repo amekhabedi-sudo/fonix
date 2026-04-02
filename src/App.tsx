@@ -43,39 +43,21 @@ interface Comment {
 }
 
 // --- Mock Data ---
-const SHOP_IMAGES = [
-  "https://storage.googleapis.com/static.mira.ai/ai-studio/f58e1781-6490-449e-8797-e836104f4648.png",
-  "https://storage.googleapis.com/static.mira.ai/ai-studio/893630f9-2191-4966-963d-49f3908f5125.png",
-  "https://storage.googleapis.com/static.mira.ai/ai-studio/919f1828-5452-49da-916c-e580e07172ca.png",
-  "https://storage.googleapis.com/static.mira.ai/ai-studio/51b27928-8686-444a-9351-409199d2146e.png"
-];
-
-const DROPS_IMAGES = [
-  "https://storage.googleapis.com/static.mira.ai/ai-studio/64f0613a-7965-4200-a5f1-304726244243.png",
-  "https://storage.googleapis.com/static.mira.ai/ai-studio/4192621c-3221-427c-9562-b13088b9e67d.png",
-  "https://storage.googleapis.com/static.mira.ai/ai-studio/5888277f-4448-4286-9040-061014e7a82f.png",
-  "https://storage.googleapis.com/static.mira.ai/ai-studio/0427329d-473d-425d-9f44-88463994a53e.png"
-];
-
-const LOOKBOOK_IMAGES = [
-  "https://storage.googleapis.com/static.mira.ai/ai-studio/5e236166-2615-460b-8575-b9180f971847.png",
-  "https://storage.googleapis.com/static.mira.ai/ai-studio/f3560759-9941-4796-905c-9c9704044342.png",
-  "https://storage.googleapis.com/static.mira.ai/ai-studio/08796115-3004-4543-a611-667954992923.png",
-  "https://storage.googleapis.com/static.mira.ai/ai-studio/634931a2-6804-4861-9122-1d59649514e8.png",
-  "https://storage.googleapis.com/static.mira.ai/ai-studio/0904f469-634a-497d-9486-574971c69b2b.png",
-  "https://storage.googleapis.com/static.mira.ai/ai-studio/574268e0-161d-4054-998a-72314502543e.png",
-  "https://storage.googleapis.com/static.mira.ai/ai-studio/15984605-7f93-455b-8646-6014231b5742.png",
-  "https://storage.googleapis.com/static.mira.ai/ai-studio/9036a53d-2a3b-4786-8167-73b889370726.png"
-];
-
 const PRODUCTS: Product[] = [
-  { id: 1, name: "CYBER-STATIC HOODIE", price: "$88", image: SHOP_IMAGES[0], category: "Cybercore" },
-  { id: 2, name: "GLITCH CARGO PANTS", price: "$124", image: SHOP_IMAGES[1], category: "Grunge" },
-  { id: 3, name: "NEON REBEL TEE", price: "$45", image: SHOP_IMAGES[2], category: "Cybercore" },
-  { id: 4, name: "TECH-VORTEX JACKET", price: "$210", image: SHOP_IMAGES[3], category: "Techwear" },
+  { id: 1, name: "CYBER-STATIC HOODIE", price: "$88", image: "https://picsum.photos/seed/cyber1/800/1000", category: "Cybercore" },
+  { id: 2, name: "GLITCH CARGO PANTS", price: "$124", image: "https://picsum.photos/seed/grunge1/800/1000", category: "Grunge" },
+  { id: 3, name: "NEON REBEL TEE", price: "$45", image: "https://picsum.photos/seed/rebel1/800/1000", category: "Cybercore" },
+  { id: 4, name: "TECH-VORTEX JACKET", price: "$210", image: "https://picsum.photos/seed/tech1/800/1000", category: "Techwear" },
+  { id: 5, name: "CHROME FLAME BEANIE", price: "$32", image: "https://picsum.photos/seed/flame1/800/1000", category: "Accessories" },
 ];
 
-const CATEGORIES = ["New Drop", "Best Sellers", "Cybercore", "Grunge Fits", "Accessories"];
+const CATEGORIES = [
+  { name: "New Drop", path: "/shop/new-drop" },
+  { name: "Best Sellers", path: "/shop/best-sellers" },
+  { name: "Cybercore", path: "/shop/cybercore" },
+  { name: "Grunge Fits", path: "/shop/grunge-fits" },
+  { name: "Accessories", path: "/shop/accessories" }
+];
 
 const MOCK_COMMENTS: Comment[] = [
   { id: 1, user: "CYBER_GHOST", text: "Drop 04 was insane", timestamp: "2m ago" },
@@ -86,16 +68,46 @@ const MOCK_COMMENTS: Comment[] = [
 
 // --- Components ---
 
+const GlitchTransition = ({ isVisible }: { isVisible: boolean }) => (
+  <AnimatePresence>
+    {isVisible && (
+      <motion.div 
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        transition={{ duration: 0.2 }}
+        className="glitch-overlay"
+      >
+        <div className="absolute inset-0 bg-brand-black flex items-center justify-center">
+          <div className="text-8xl font-display font-black tracking-tighter animate-glitch chrome-gradient">
+            FONIX
+          </div>
+        </div>
+      </motion.div>
+    )}
+  </AnimatePresence>
+);
+
 const Navbar = () => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [isGlitching, setIsGlitching] = useState(false);
   const location = useLocation();
+  const navigate = useNavigate();
 
   useEffect(() => {
     const handleScroll = () => setIsScrolled(window.scrollY > 50);
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
+
+  const handleEnterStore = () => {
+    setIsGlitching(true);
+    setTimeout(() => {
+      navigate("/shop");
+      setIsGlitching(false);
+    }, 800);
+  };
 
   const navLinks = [
     { name: "Shop", path: "/shop" },
@@ -105,58 +117,64 @@ const Navbar = () => {
   ];
 
   return (
-    <nav className={`fixed top-0 left-0 w-full z-[100] transition-all duration-300 ${isScrolled ? "bg-brand-black/90 backdrop-blur-md py-3 border-b border-white/10" : "bg-transparent py-6"}`}>
-      <div className="container mx-auto px-6 flex items-center justify-between">
-        <div className="flex items-center gap-8">
-          <Link to="/" className="text-3xl font-display font-black tracking-tighter chrome-gradient hover:animate-glitch">
-            FONIX
-          </Link>
-          <div className="hidden md:flex items-center gap-6 text-sm font-tech uppercase tracking-widest opacity-70">
-            {navLinks.map((link) => (
-              <Link 
-                key={link.path} 
-                to={link.path} 
-                className={`hover:text-neon-pink transition-colors ${location.pathname === link.path ? "text-neon-pink opacity-100" : ""}`}
-              >
-                {link.name}
-              </Link>
-            ))}
-          </div>
-        </div>
-
-        <div className="flex items-center gap-4">
-          <button className="hidden md:block px-6 py-2 border border-neon-pink text-neon-pink font-tech uppercase text-xs tracking-[0.2em] hover:bg-neon-pink hover:text-white transition-all duration-300 shadow-[0_0_15px_rgba(255,46,147,0.3)]">
-            Enter Store
-          </button>
-          <button className="md:hidden text-white" onClick={() => setMobileMenuOpen(true)}>
-            <Menu className="w-6 h-6" />
-          </button>
-        </div>
-      </div>
-
-      {/* Mobile Menu */}
-      <AnimatePresence>
-        {mobileMenuOpen && (
-          <motion.div 
-            initial={{ x: "100%" }}
-            animate={{ x: 0 }}
-            exit={{ x: "100%" }}
-            className="fixed inset-0 bg-brand-purple z-[110] flex flex-col p-8"
-          >
-            <div className="flex justify-end">
-              <button onClick={() => setMobileMenuOpen(false)}><X className="w-8 h-8" /></button>
-            </div>
-            <div className="flex flex-col gap-8 mt-12 text-4xl font-display uppercase italic">
+    <>
+      <GlitchTransition isVisible={isGlitching} />
+      <nav className={`fixed top-0 left-0 w-full z-[100] transition-all duration-300 ${isScrolled ? "bg-brand-black/90 backdrop-blur-md py-3 border-b border-white/10" : "bg-transparent py-6"}`}>
+        <div className="container mx-auto px-6 flex items-center justify-between">
+          <div className="flex items-center gap-8">
+            <Link to="/" className="text-3xl font-display font-black tracking-tighter chrome-gradient hover:animate-glitch">
+              FONIX
+            </Link>
+            <div className="hidden md:flex items-center gap-6 text-sm font-tech uppercase tracking-widest opacity-70">
               {navLinks.map((link) => (
-                <Link key={link.path} to={link.path} onClick={() => setMobileMenuOpen(false)}>
+                <Link 
+                  key={link.path} 
+                  to={link.path} 
+                  className={`hover:text-neon-pink transition-colors ${location.pathname.startsWith(link.path) ? "text-neon-pink opacity-100" : ""}`}
+                >
                   {link.name}
                 </Link>
               ))}
             </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </nav>
+          </div>
+
+          <div className="flex items-center gap-4">
+            <button 
+              onClick={handleEnterStore}
+              className="hidden md:block px-6 py-2 border border-neon-pink text-neon-pink font-tech uppercase text-xs tracking-[0.2em] hover:bg-neon-pink hover:text-white transition-all duration-300 shadow-[0_0_15px_rgba(255,46,147,0.3)]"
+            >
+              Enter Store
+            </button>
+            <button className="md:hidden text-white" onClick={() => setMobileMenuOpen(true)}>
+              <Menu className="w-6 h-6" />
+            </button>
+          </div>
+        </div>
+
+        {/* Mobile Menu */}
+        <AnimatePresence>
+          {mobileMenuOpen && (
+            <motion.div 
+              initial={{ x: "100%" }}
+              animate={{ x: 0 }}
+              exit={{ x: "100%" }}
+              className="fixed inset-0 bg-brand-purple z-[110] flex flex-col p-8"
+            >
+              <div className="flex justify-end">
+                <button onClick={() => setMobileMenuOpen(false)}><X className="w-8 h-8" /></button>
+              </div>
+              <div className="flex flex-col gap-8 mt-12 text-4xl font-display uppercase italic">
+                {navLinks.map((link) => (
+                  <Link key={link.path} to={link.path} onClick={() => setMobileMenuOpen(false)}>
+                    {link.name}
+                  </Link>
+                ))}
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </nav>
+    </>
   );
 };
 
@@ -312,7 +330,7 @@ const CommunitySection = () => {
 
 // --- Page Components ---
 
-const HomePage = () => {
+const MainShopPage = () => {
   const [selectedCard, setSelectedCard] = useState<any>(null);
 
   const identityData: any = {
@@ -335,7 +353,7 @@ const HomePage = () => {
       title: "Limited Drops",
       desc: "'1 of 1' custom pieces like hand-painted leather vests, studded face masks, and glitch-patterned puffers. Add a 'SOLD OUT' flicker animation to half the items for exclusivity.",
       elements: ["Hand-Painted Leather", "Studded Masks", "Glitch Puffers", "1 of 1 Customs"],
-      visuals: DROPS_IMAGES,
+      visuals: ["https://picsum.photos/seed/drop1/600/800", "https://picsum.photos/seed/drop2/600/800", "https://picsum.photos/seed/drop3/600/800", "https://picsum.photos/seed/drop4/600/800"],
       layout: "grid",
       visualStyle: "aspect-square",
     },
@@ -365,13 +383,11 @@ const HomePage = () => {
   };
 
   return (
-    <>
-      <Hero />
+    <div className="pt-20">
       <CategoryNav />
       <FeatureHighlight />
       <ProductCarousel />
       
-      {/* Identity Grid Section */}
       <section className="py-24">
         <div className="container mx-auto px-6">
           <div className="mb-16 text-center">
@@ -405,7 +421,6 @@ const HomePage = () => {
       </section>
 
       <CommunitySection />
-      <FinalCTA />
 
       <AnimatePresence>
         {selectedCard && (
@@ -416,52 +431,276 @@ const HomePage = () => {
           />
         )}
       </AnimatePresence>
-    </>
-  );
-};
-
-const PagePlaceholder = ({ title }: { title: string }) => {
-  let images: string[] = [];
-  if (title === "Shop") images = SHOP_IMAGES;
-  else if (title === "Drops") images = DROPS_IMAGES;
-  else if (title === "Lookbook") images = LOOKBOOK_IMAGES;
-  else images = LOOKBOOK_IMAGES; // Fallback for New Drop if it's a page
-
-  return (
-    <div className="min-h-screen pt-32 pb-20 container mx-auto px-6">
-      <motion.div 
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="space-y-12"
-      >
-        <div className="space-y-4">
-          <span className="text-neon-pink font-tech text-xs tracking-[0.5em] uppercase">Section // {title}</span>
-          <h1 className="text-6xl md:text-9xl font-display font-black uppercase italic tracking-tighter leading-none">
-            {title}
-          </h1>
-        </div>
-        
-        <div className="grid md:grid-cols-3 lg:grid-cols-4 gap-8">
-          {images.map((img, i) => (
-            <ProductCard 
-              key={i} 
-              product={{
-                id: i,
-                name: `${title.toUpperCase()} ITEM ${i + 1}`,
-                price: `$${Math.floor(Math.random() * 200) + 50}`,
-                image: img,
-                category: title,
-                isSoldOut: i % 3 === 0
-              }} 
-            />
-          ))}
-        </div>
-      </motion.div>
     </div>
   );
 };
 
-const Hero = () => {
+const CountdownTimer = () => {
+  const [timeLeft, setTimeLeft] = useState({ h: 24, m: 0, s: 0 });
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setTimeLeft(prev => {
+        if (prev.s > 0) return { ...prev, s: prev.s - 1 };
+        if (prev.m > 0) return { ...prev, m: prev.m - 1, s: 59 };
+        if (prev.h > 0) return { ...prev, h: prev.h - 1, m: 59, s: 59 };
+        return prev;
+      });
+    }, 1000);
+    return () => clearInterval(timer);
+  }, []);
+
+  return (
+    <div className="flex gap-4 font-display text-4xl md:text-6xl font-black italic">
+      <div className="flex flex-col items-center">
+        <span>{String(timeLeft.h).padStart(2, '0')}</span>
+        <span className="text-[10px] font-tech uppercase tracking-widest opacity-40 not-italic">HRS</span>
+      </div>
+      <span className="animate-flicker">:</span>
+      <div className="flex flex-col items-center">
+        <span>{String(timeLeft.m).padStart(2, '0')}</span>
+        <span className="text-[10px] font-tech uppercase tracking-widest opacity-40 not-italic">MIN</span>
+      </div>
+      <span className="animate-flicker">:</span>
+      <div className="flex flex-col items-center">
+        <span>{String(timeLeft.s).padStart(2, '0')}</span>
+        <span className="text-[10px] font-tech uppercase tracking-widest opacity-40 not-italic">SEC</span>
+      </div>
+    </div>
+  );
+};
+
+const NewDropPage = () => (
+  <div className="min-h-screen pt-32 pb-20 container mx-auto px-6">
+    <div className="flex flex-col md:flex-row justify-between items-end gap-8 mb-20">
+      <div className="space-y-4">
+        <span className="text-neon-pink font-tech text-xs tracking-[0.5em] uppercase">Status // Incoming</span>
+        <h1 className="text-6xl md:text-9xl font-display font-black uppercase italic tracking-tighter leading-none">
+          NEW <span className="text-acid-green">DROP</span>
+        </h1>
+      </div>
+      <div className="p-8 glass-card border-acid-green/30">
+        <h4 className="font-tech text-xs uppercase tracking-[0.4em] mb-4 opacity-60">Time Remaining</h4>
+        <CountdownTimer />
+      </div>
+    </div>
+
+    <div className="space-y-12">
+      <div className="flex items-center gap-4">
+        <div className="h-[1px] flex-1 bg-white/10" />
+        <h2 className="font-tech text-xs uppercase tracking-[0.5em] opacity-40">Limited Release Gallery</h2>
+        <div className="h-[1px] flex-1 bg-white/10" />
+      </div>
+      
+      <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
+        {[1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
+          <ProductCard 
+            key={i} 
+            product={{
+              id: i,
+              name: `DROP_ITEM_${i}`,
+              price: `$${Math.floor(Math.random() * 150) + 60}`,
+              image: `https://picsum.photos/seed/drop${i}/800/1000`,
+              category: "New Drop",
+              isSoldOut: i % 4 === 0
+            }} 
+          />
+        ))}
+      </div>
+    </div>
+  </div>
+);
+
+const BestSellersPage = () => (
+  <div className="min-h-screen pt-32 pb-20 container mx-auto px-6">
+    <div className="space-y-4 mb-20">
+      <span className="text-electric-blue font-tech text-xs tracking-[0.5em] uppercase">Ranking // Top Tier</span>
+      <h1 className="text-6xl md:text-9xl font-display font-black uppercase italic tracking-tighter leading-none">
+        BEST <span className="text-neon-pink">SELLERS</span>
+      </h1>
+    </div>
+
+    <div className="grid md:grid-cols-3 gap-12">
+      {[1, 2, 3, 4, 5, 6].map((i) => (
+        <div key={i} className="relative">
+          <div className="absolute -top-4 -left-4 w-12 h-12 bg-neon-pink flex items-center justify-center font-display font-black italic z-10 shadow-lg">
+            #{i}
+          </div>
+          <ProductCard 
+            product={{
+              id: i,
+              name: `BEST SELLER ${i}`,
+              price: `$${Math.floor(Math.random() * 100) + 100}`,
+              image: `https://picsum.photos/seed/best${i}/800/1000`,
+              category: "Best Seller",
+            }} 
+          />
+          <div className="mt-4 flex items-center gap-2">
+            {[1, 2, 3, 4, 5].map(star => (
+              <Heart key={star} className="w-3 h-3 fill-neon-pink text-neon-pink" />
+            ))}
+            <span className="text-[10px] font-tech uppercase opacity-40 ml-2">4.9/5 Rating</span>
+          </div>
+        </div>
+      ))}
+    </div>
+  </div>
+);
+
+const CuratedCollectionPage = ({ title, aesthetic }: { title: string, aesthetic: string }) => (
+  <div className="min-h-screen pt-32 pb-20">
+    <div className="container mx-auto px-6">
+      <div className="grid lg:grid-cols-2 gap-16 items-center mb-24">
+        <div className="space-y-8">
+          <div className="space-y-4">
+            <span className="text-acid-green font-tech text-xs tracking-[0.5em] uppercase">Aesthetic // {aesthetic}</span>
+            <h1 className="text-6xl md:text-8xl font-display font-black uppercase italic tracking-tighter leading-none">
+              {title}
+            </h1>
+          </div>
+          <p className="text-xl text-white/60 font-sans leading-relaxed max-w-xl">
+            A deep dive into the {aesthetic.toLowerCase()} subculture. Blending digital nostalgia with futuristic silhouettes.
+          </p>
+        </div>
+        <div className="aspect-video bg-zinc-900 overflow-hidden relative group">
+          <img 
+            src={`https://picsum.photos/seed/${aesthetic}/1200/800`} 
+            alt={aesthetic} 
+            className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-1000"
+            referrerPolicy="no-referrer"
+          />
+          <div className="absolute inset-0 bg-brand-black/40" />
+          <div className="absolute inset-0 flex items-center justify-center">
+            <div className="text-center">
+              <span className="font-tech text-[10px] uppercase tracking-[1em] block mb-2">Lookbook</span>
+              <span className="font-display font-bold italic text-2xl">VOL. 04</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
+        {[1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
+          <ProductCard 
+            key={i} 
+            product={{
+              id: i,
+              name: `${aesthetic.split(' ')[0].toUpperCase()} ITEM ${i}`,
+              price: `$${Math.floor(Math.random() * 150) + 50}`,
+              image: `https://picsum.photos/seed/${aesthetic}${i}/800/1000`,
+              category: aesthetic,
+            }} 
+          />
+        ))}
+      </div>
+    </div>
+  </div>
+);
+
+const AccessoriesPage = () => (
+  <div className="min-h-screen pt-32 pb-20 container mx-auto px-6">
+    <div className="flex flex-col items-center text-center mb-24">
+      <span className="text-neon-pink font-tech text-xs tracking-[0.5em] uppercase mb-4">Add-ons // Tech-wear</span>
+      <h1 className="text-6xl md:text-9xl font-display font-black uppercase italic tracking-tighter leading-none mb-8">
+        ACCESSORIES
+      </h1>
+      <div className="flex gap-8 text-xs font-tech uppercase tracking-widest opacity-40">
+        <span>Jewelry</span>
+        <div className="w-1 h-1 bg-white/20 rounded-full self-center" />
+        <span>Bags</span>
+        <div className="w-1 h-1 bg-white/20 rounded-full self-center" />
+        <span>Tech-wear</span>
+      </div>
+    </div>
+
+    <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-12">
+      <div className="lg:col-span-2 grid md:grid-cols-2 gap-8">
+        {[1, 2, 3, 4].map((i) => (
+          <ProductCard 
+            key={i} 
+            product={{
+              id: i,
+              name: `ACCESSORY ${i}`,
+              price: `$${Math.floor(Math.random() * 80) + 20}`,
+              image: `https://picsum.photos/seed/acc${i}/800/1000`,
+              category: "Accessories",
+            }} 
+          />
+        ))}
+      </div>
+      <div className="space-y-8">
+        <div className="p-8 glass-card border-neon-pink/20">
+          <h4 className="font-display font-bold uppercase mb-4">The Tech-Pack</h4>
+          <p className="text-sm text-white/50 mb-6">Complete your silhouette with our modular tactical gear.</p>
+          <img src="https://picsum.photos/seed/bag1/600/600" alt="Bag" className="w-full aspect-square object-cover grayscale mb-6" referrerPolicy="no-referrer" />
+          <QuickAddButton />
+        </div>
+        <div className="p-8 glass-card border-electric-blue/20">
+          <h4 className="font-display font-bold uppercase mb-4">Cyber Jewelry</h4>
+          <p className="text-sm text-white/50 mb-6">Hand-crafted chrome and neon resin pieces.</p>
+          <img src="https://picsum.photos/seed/jewelry1/600/600" alt="Jewelry" className="w-full aspect-square object-cover grayscale mb-6" referrerPolicy="no-referrer" />
+          <QuickAddButton />
+        </div>
+      </div>
+    </div>
+  </div>
+);
+
+const HomePage = () => {
+  const navigate = useNavigate();
+  const [isGlitching, setIsGlitching] = useState(false);
+
+  const handleEnter = () => {
+    setIsGlitching(true);
+    setTimeout(() => {
+      navigate("/shop");
+      setIsGlitching(false);
+    }, 800);
+  };
+
+  return (
+    <>
+      <GlitchTransition isVisible={isGlitching} />
+      <Hero onEnter={handleEnter} />
+      <FinalCTA onEnter={handleEnter} />
+    </>
+  );
+};
+
+const PagePlaceholder = ({ title }: { title: string }) => (
+  <div className="min-h-screen pt-32 pb-20 container mx-auto px-6">
+    <motion.div 
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      className="space-y-12"
+    >
+      <div className="space-y-4">
+        <span className="text-neon-pink font-tech text-xs tracking-[0.5em] uppercase">Section // {title}</span>
+        <h1 className="text-6xl md:text-9xl font-display font-black uppercase italic tracking-tighter leading-none">
+          {title}
+        </h1>
+      </div>
+      
+      <div className="grid md:grid-cols-3 gap-8">
+        {[1, 2, 3, 4, 5, 6].map((i) => (
+          <ProductCard 
+            key={i} 
+            product={{
+              id: i,
+              name: `${title.toUpperCase()} ITEM ${i}`,
+              price: `$${Math.floor(Math.random() * 200) + 50}`,
+              image: `https://picsum.photos/seed/${title}${i}/800/1000`,
+              category: title,
+              isSoldOut: i % 3 === 0
+            }} 
+          />
+        ))}
+      </div>
+    </motion.div>
+  </div>
+);
+
+const Hero = ({ onEnter }: { onEnter?: () => void }) => {
   return (
     <section className="relative min-h-screen flex items-center pt-20 overflow-hidden">
       <div className="absolute top-0 left-0 w-full h-full bg-[radial-gradient(circle_at_50%_50%,rgba(61,245,255,0.1),transparent_70%)] pointer-events-none" />
@@ -477,7 +716,7 @@ const Hero = () => {
           <div className="absolute -inset-4 border border-white/10 group-hover:border-neon-pink/50 transition-colors duration-500" />
           <div className="relative aspect-[3/4] overflow-hidden bg-zinc-900">
             <img 
-              src={LOOKBOOK_IMAGES[0]} 
+              src="https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&q=80&w=1000" 
               alt="Model" 
               className="w-full h-full object-cover grayscale hover:grayscale-0 transition-all duration-700 scale-105 group-hover:scale-100"
               referrerPolicy="no-referrer"
@@ -517,11 +756,14 @@ const Hero = () => {
             whileInView={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.5, duration: 0.6 }}
           >
-            <Link to="/shop" className="group relative inline-flex px-10 py-4 bg-white text-brand-black font-display font-bold uppercase tracking-widest overflow-hidden transition-all hover:pr-14">
+            <button 
+              onClick={onEnter}
+              className="group relative inline-flex px-10 py-4 bg-white text-brand-black font-display font-bold uppercase tracking-widest overflow-hidden transition-all hover:pr-14"
+            >
               <span className="relative z-10">Shop Latest Drop</span>
               <div className="absolute top-0 left-0 w-full h-full bg-electric-blue translate-x-[-100%] group-hover:translate-x-0 transition-transform duration-300" />
               <ArrowRight className="absolute right-4 top-1/2 -translate-y-1/2 opacity-0 group-hover:opacity-100 transition-all" />
-            </Link>
+            </button>
           </motion.div>
         </div>
       </div>
@@ -530,19 +772,11 @@ const Hero = () => {
 };
 
 const CategoryNav = () => {
-  const categories = [
-    { name: "New Drop", path: "/new-drop" },
-    { name: "Shop", path: "/shop" },
-    { name: "Drops", path: "/drops" },
-    { name: "Lookbook", path: "/lookbook" },
-    { name: "Accessories", path: "/shop" }
-  ];
-
   return (
     <div className="w-full border-y border-white/5 py-4 bg-brand-black/50 backdrop-blur-sm sticky top-[72px] z-40">
       <div className="container mx-auto px-6">
         <div className="flex items-center justify-center gap-8 overflow-x-auto no-scrollbar whitespace-nowrap">
-          {categories.map((cat, i) => (
+          {CATEGORIES.map((cat, i) => (
             <Link 
               key={i} 
               to={cat.path} 
@@ -673,7 +907,7 @@ const ProductCarousel = () => {
   );
 };
 
-const FinalCTA = () => {
+const FinalCTA = ({ onEnter }: { onEnter?: () => void }) => {
   return (
     <section className="py-32 relative overflow-hidden bg-brand-black">
       <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')] opacity-20" />
@@ -687,7 +921,10 @@ const FinalCTA = () => {
           <span className="text-acid-green">WAVE OF ALT</span> FASHION.
         </motion.h2>
         
-        <button className="px-12 py-5 bg-neon-pink text-white font-display font-bold uppercase tracking-[0.2em] hover:bg-white hover:text-brand-black transition-all duration-500 shadow-[0_0_30px_rgba(255,46,147,0.5)]">
+        <button 
+          onClick={onEnter}
+          className="px-12 py-5 bg-neon-pink text-white font-display font-bold uppercase tracking-[0.2em] hover:bg-white hover:text-brand-black transition-all duration-500 shadow-[0_0_30px_rgba(255,46,147,0.5)]"
+        >
           Enter the World of fonix
         </button>
         
@@ -700,33 +937,47 @@ const FinalCTA = () => {
 };
 
 const Footer = () => {
+  const location = useLocation();
+  const isHome = location.pathname === "/";
+
   return (
     <footer className="py-16 border-t border-white/5 bg-brand-black">
-      <div className="container mx-auto px-6 grid md:grid-cols-2 gap-12 items-center">
-        <div className="flex flex-col gap-8">
-          <div className="text-3xl font-display font-black tracking-tighter chrome-gradient">FONIX</div>
-          <div className="flex gap-6">
-            <a href="#" className="p-3 border border-white/10 hover:text-neon-pink transition-all"><Instagram /></a>
-            <a href="#" className="p-3 border border-white/10 hover:text-electric-blue transition-all"><Twitter /></a>
-            <a href="#" className="p-3 border border-white/10 hover:text-acid-green transition-all"><Zap /></a>
+      <div className="container mx-auto px-6">
+        <div className="grid md:grid-cols-2 gap-12 items-center mb-12">
+          <div className="flex flex-col gap-8">
+            <div className="text-3xl font-display font-black tracking-tighter chrome-gradient">FONIX</div>
+            <div className="flex gap-6">
+              <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" className="p-3 border border-white/10 hover:text-neon-pink transition-all"><Instagram /></a>
+              <a href="https://twitter.com" target="_blank" rel="noopener noreferrer" className="p-3 border border-white/10 hover:text-electric-blue transition-all"><Twitter /></a>
+              <a href="#" className="p-3 border border-white/10 hover:text-acid-green transition-all"><Zap /></a>
+            </div>
+            <p className="text-white/30 text-xs font-tech tracking-widest uppercase">© 2026 FONIX DIGITAL REBELLION. ALL RIGHTS RESERVED.</p>
           </div>
-          <p className="text-white/30 text-xs font-tech tracking-widest uppercase">© 2026 FONIX DIGITAL REBELLION. ALL RIGHTS RESERVED.</p>
+
+          <div className="flex flex-col gap-6">
+            <h4 className="font-display font-bold uppercase tracking-widest">STAY IN THE STATIC</h4>
+            <div className="relative">
+              <input 
+                type="email" 
+                placeholder="YOUR@EMAIL.COM" 
+                className="w-full bg-white/5 border border-white/10 p-4 font-tech text-sm focus:outline-none focus:border-neon-pink transition-all"
+              />
+              <button className="absolute right-2 top-1/2 -translate-y-1/2 p-2 text-neon-pink hover:text-white transition-colors">
+                <ArrowRight />
+              </button>
+            </div>
+            <p className="text-white/40 text-xs font-tech uppercase tracking-widest">Get drop alerts before anyone else.</p>
+          </div>
         </div>
 
-        <div className="flex flex-col gap-6">
-          <h4 className="font-display font-bold uppercase tracking-widest">STAY IN THE STATIC</h4>
-          <div className="relative">
-            <input 
-              type="email" 
-              placeholder="YOUR@EMAIL.COM" 
-              className="w-full bg-white/5 border border-white/10 p-4 font-tech text-sm focus:outline-none focus:border-neon-pink transition-all"
-            />
-            <button className="absolute right-2 top-1/2 -translate-y-1/2 p-2 text-neon-pink hover:text-white transition-colors">
-              <ArrowRight />
-            </button>
+        {!isHome && (
+          <div className="pt-8 border-t border-white/5 flex justify-center">
+            <Link to="/" className="font-tech text-xs uppercase tracking-[0.5em] text-neon-pink hover:text-white transition-colors flex items-center gap-2">
+              <ChevronLeft className="w-4 h-4" />
+              Back to Home
+            </Link>
           </div>
-          <p className="text-white/40 text-xs font-tech uppercase tracking-widest">Get drop alerts before anyone else.</p>
-        </div>
+        )}
       </div>
     </footer>
   );
@@ -753,10 +1004,14 @@ export default function App() {
         <main>
           <Routes>
             <Route path="/" element={<HomePage />} />
-            <Route path="/shop" element={<PagePlaceholder title="Shop" />} />
+            <Route path="/shop" element={<MainShopPage />} />
+            <Route path="/shop/new-drop" element={<NewDropPage />} />
+            <Route path="/shop/best-sellers" element={<BestSellersPage />} />
+            <Route path="/shop/cybercore" element={<CuratedCollectionPage title="CYBERCORE" aesthetic="Cybercore Streetwear" />} />
+            <Route path="/shop/grunge-fits" element={<CuratedCollectionPage title="GRUNGE FITS" aesthetic="Y2K Grunge Fits" />} />
+            <Route path="/shop/accessories" element={<AccessoriesPage />} />
             <Route path="/drops" element={<PagePlaceholder title="Drops" />} />
             <Route path="/lookbook" element={<PagePlaceholder title="Lookbook" />} />
-            <Route path="/new-drop" element={<PagePlaceholder title="New Drop" />} />
             <Route path="/about" element={<PagePlaceholder title="About" />} />
           </Routes>
         </main>
